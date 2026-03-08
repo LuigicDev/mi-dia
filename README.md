@@ -1,104 +1,111 @@
-# Mi Día 🗓
+# Mi Día ☕
 
-App de gestión del tiempo construida con **Next.js 14 (App Router) + TypeScript**.  
-Paleta: **Dark Coffee `#3E2723`** + **Tea Green `#DDF4C9`**.
+![Next.js](https://img.shields.io/badge/Next.js-14.2.5-black?style=flat-square&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-variables,_no_Tailwind-264de4?style=flat-square&logo=css3&logoColor=white)
+![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?style=flat-square&logo=vercel&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)
+
+A personal productivity app — onboarding-first, fully configurable, zero backend required.
+
+Every user sets their own schedule (wake time, work hours, commute) and gets a personalized daily guide, real-time phase detection, and Eisenhower matrix — all adapted to their actual routine.
 
 ---
 
-## Setup rápido
+## Features
+
+- **📋 Task list** — add tasks with category, priority, and time estimate
+- **🌅 Phase banner** — detects current time and shows which block of your day you're in
+- **🗺 Dynamic daily guide** — generated from your schedule (wake → work → commute → recovery → personal time → close)
+- **🎯 Eisenhower matrix** — auto-classifies pending tasks into 4 quadrants
+- **⚡ Rules** — 7-rule anti-"I did nothing" system
+- **⚙ Settings** — edit name, work hours, commute, and sleep schedule anytime
+- **Progress ring** — SVG ring in the topbar showing % of tasks completed
+
+---
+
+## Stack
+
+| | |
+|---|---|
+| **Framework** | [Next.js 14](https://nextjs.org) — App Router |
+| **Language** | [TypeScript 5](https://www.typescriptlang.org) |
+| **Styling** | Plain CSS with CSS variables — no Tailwind |
+| **State** | React Context + `localStorage` |
+| **Deploy** | [Vercel](https://vercel.com) (free Hobby plan) |
+
+---
+
+## Quick start
 
 ```bash
-# 1. Instala dependencias
 npm install
-
-# 2. Corre en desarrollo
 npm run dev
-
-# 3. Abre en el browser
-open http://localhost:3000
+# → http://localhost:3000
 ```
+
+First run → onboarding wizard (3 steps) → you're in.
 
 ---
 
-## Estructura del proyecto
+## Project structure
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx          ← fuentes, metadata, providers globales
-│   ├── page.tsx            ← redirect a /tareas
-│   ├── tareas/page.tsx     ← lista de tareas + add bar
-│   ├── guia/
-│   │   ├── page.tsx        ← shell
-│   │   └── GuiaClient.tsx  ← guía personalizada de tu rutina
-│   ├── matriz/page.tsx     ← Matriz de Eisenhower
-│   └── reglas/page.tsx     ← 7 reglas del sistema
+│   ├── layout.tsx              ← providers + AppShell
+│   ├── page.tsx                ← redirect → /tareas
+│   ├── onboarding/page.tsx     ← 3-step setup wizard (first run)
+│   ├── tareas/page.tsx         ← task list + add bar
+│   ├── guia/GuiaClient.tsx     ← dynamic guide from user settings
+│   ├── matriz/page.tsx         ← Eisenhower matrix
+│   ├── reglas/page.tsx         ← 7 static rules
+│   └── ajustes/page.tsx        ← settings editor
 │
 ├── components/
-│   ├── TopBar.tsx          ← header con anillo de progreso
-│   ├── BottomNav.tsx       ← navegación inferior (Next/Link)
-│   ├── PhaseBanner.tsx     ← banner que detecta la hora del día
-│   ├── TaskCard.tsx        ← tarjeta individual de tarea
-│   └── GuideCard.tsx       ← acordeón de la guía
+│   ├── AppShell.tsx            ← route guard + BottomNav
+│   ├── TopBar.tsx              ← sticky header + progress ring
+│   ├── BottomNav.tsx           ← fixed bottom nav (5 routes)
+│   ├── PhaseBanner.tsx         ← current time phase
+│   ├── TaskCard.tsx            ← task with 2-tap delete confirmation
+│   └── GuideCard.tsx           ← collapsible accordion
 │
 ├── context/
-│   └── TasksContext.tsx    ← estado global con React Context + localStorage
+│   ├── TasksContext.tsx        ← tasks CRUD + progress
+│   └── SettingsContext.tsx     ← user settings + persistence
 │
 ├── lib/
-│   ├── types.ts            ← interfaces TypeScript
-│   └── tasks.ts            ← lógica pura (CRUD, matriz, fases, helpers)
+│   ├── types.ts                ← Task, UserSettings, Phase, MatrixQuadrant
+│   ├── tasks.ts                ← CRUD, getCurrentPhase(settings), groupByMatrix
+│   ├── settings.ts             ← load/save, timeToMin, minToTime12
+│   └── guide.ts                ← buildGuide(settings) → 6 dynamic blocks
 │
 └── styles/
-    └── globals.css         ← variables CSS + todos los estilos
+    └── globals.css             ← CSS variables + all styles
 ```
 
 ---
 
-## Cómo escalar
+## Roadmap
 
-### 1. Agregar Supabase (persistencia real)
-
-```bash
-npm install @supabase/supabase-js
-```
-
-Crea `.env.local`:
-```
-NEXT_PUBLIC_SUPABASE_URL=tu_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_key
-```
-
-Reemplaza `loadTasks` / `saveTasks` en `src/lib/tasks.ts` con llamadas a Supabase.  
-El resto de la app no cambia — toda la lógica está en `lib/`.
-
-### 2. Agregar autenticación
-
-```bash
-npm install @supabase/auth-helpers-nextjs
-```
-
-Supabase Auth funciona directo con Next.js App Router.
-
-### 3. Deploy como PWA
-
-```bash
-npm install next-pwa
-```
-
-Agrega en `next.config.js`:
-```js
-const withPWA = require('next-pwa')({ dest: 'public' })
-module.exports = withPWA({ /* tu config */ })
-```
-
-Luego despliega en Vercel: `git push` y listo.
+- [ ] Supabase — real persistence + multi-device sync
+- [ ] Auth — Supabase Auth Helpers for Next.js
+- [ ] PWA — `next-pwa` for installable app + push notifications
+- [ ] i18n — English / Spanish toggle
 
 ---
 
-## Comandos útiles
+## Commands
 
 ```bash
-npm run dev     # desarrollo con hot reload
-npm run build   # build de producción
+npm run dev     # dev server with hot reload
+npm run build   # production build
 npm run lint    # ESLint
 ```
+
+---
+
+## License
+
+[MIT](./LICENSE)
